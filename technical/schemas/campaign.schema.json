@@ -1,0 +1,228 @@
+{
+  "$defs": {
+    "Query": {
+      "additionalProperties": false,
+      "properties": {
+        "consulta": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Consulta",
+          "type": "string"
+        },
+        "regiao": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Regiao",
+          "type": "string"
+        },
+        "fonte": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Fonte",
+          "type": "string"
+        },
+        "minutos": {
+          "exclusiveMinimum": 0,
+          "title": "Minutos",
+          "type": "number"
+        },
+        "candidatos": {
+          "minimum": 0,
+          "title": "Candidatos",
+          "type": "integer"
+        },
+        "rejeicoes": {
+          "default": {},
+          "patternProperties": {
+            "^[^\\x00-\\x1f\\x7f]+$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "title": "Rejeicoes",
+          "type": "object"
+        },
+        "data": {
+          "format": "date",
+          "title": "Data",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consulta",
+        "regiao",
+        "fonte",
+        "minutos",
+        "candidatos",
+        "data"
+      ],
+      "title": "Query",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "versao": {
+      "const": "2.0",
+      "title": "Versao",
+      "type": "string"
+    },
+    "pais": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Pais",
+      "type": "string"
+    },
+    "regiao": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Regiao",
+      "type": "string"
+    },
+    "unidade": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Unidade",
+      "type": "string"
+    },
+    "objetivo": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Objetivo",
+      "type": "string"
+    },
+    "nicho": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Nicho",
+      "type": "string"
+    },
+    "analise": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Analise",
+      "type": "string"
+    },
+    "requisitos": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Requisitos",
+      "type": "array"
+    },
+    "vetos": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+        "type": "string"
+      },
+      "title": "Vetos",
+      "type": "array"
+    },
+    "pesos": {
+      "default": {
+        "segmento": 20,
+        "oferta": 20,
+        "necessidade": 20,
+        "momento": 10,
+        "atividade": 10,
+        "geografia": 10,
+        "acesso": 10
+      },
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f]+$": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 2000,
+        "minLength": 1
+      },
+      "title": "Pesos",
+      "type": "object"
+    },
+    "validade": {
+      "default": 90,
+      "maximum": 365,
+      "minimum": 1,
+      "title": "Validade",
+      "type": "integer"
+    },
+    "consultas": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f]+$": {
+          "$ref": "#/$defs/Query"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 2000,
+        "minLength": 1
+      },
+      "title": "Consultas",
+      "type": "object"
+    },
+    "exclusoes": {
+      "default": [],
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+        "type": "string"
+      },
+      "title": "Exclusoes",
+      "type": "array"
+    },
+    "correcoes": {
+      "default": [],
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+        "type": "string"
+      },
+      "title": "Correcoes",
+      "type": "array"
+    },
+    "meta": {
+      "exclusiveMinimum": 0,
+      "title": "Meta",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "versao",
+    "pais",
+    "regiao",
+    "unidade",
+    "objetivo",
+    "nicho",
+    "analise",
+    "requisitos",
+    "vetos",
+    "consultas",
+    "meta"
+  ],
+  "title": "Campaign",
+  "type": "object"
+}

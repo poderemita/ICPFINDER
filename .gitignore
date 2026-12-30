@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.sqlite3*
+*.xlsx
+*.csv
+output/
+technical/database/
+technical/*.json
+technical/*.md
+!technical/exportacao.md
+*.zip
+.DS_Store
+Thumbs.db

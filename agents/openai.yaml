@@ -1,0 +1,6 @@
+interface:
+  display_name: "ICPFINDER"
+  short_description: "Encontre, valide e priorize prospects por região e objetivo"
+  default_prompt: "Use $icpfinder para pesquisar meu público ideal e entregar prospects validados em Excel."
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"

@@ -1,0 +1,59 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Url",
+      "type": "string"
+    },
+    "editor": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Editor",
+      "type": "string"
+    },
+    "tipo": {
+      "enum": [
+        "primária",
+        "independente",
+        "apoio"
+      ],
+      "title": "Tipo",
+      "type": "string"
+    },
+    "data": {
+      "format": "date",
+      "title": "Data",
+      "type": "string"
+    },
+    "fatos": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f]+$": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "type": "string"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 2000,
+        "minLength": 1
+      },
+      "title": "Fatos",
+      "type": "object"
+    }
+  },
+  "required": [
+    "url",
+    "editor",
+    "tipo",
+    "data",
+    "fatos"
+  ],
+  "title": "Evidence",
+  "type": "object"
+}

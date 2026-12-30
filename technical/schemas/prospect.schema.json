@@ -1,0 +1,214 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Url",
+          "type": "string"
+        },
+        "editor": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Editor",
+          "type": "string"
+        },
+        "tipo": {
+          "enum": [
+            "primária",
+            "independente",
+            "apoio"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "data": {
+          "format": "date",
+          "title": "Data",
+          "type": "string"
+        },
+        "fatos": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[^\\x00-\\x1f\\x7f]+$": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "title": "Fatos",
+          "type": "object"
+        }
+      },
+      "required": [
+        "url",
+        "editor",
+        "tipo",
+        "data",
+        "fatos"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "ID": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "consulta": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Consulta",
+      "type": "string"
+    },
+    "dados": {
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f]+$": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "type": "string"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 2000,
+        "minLength": 1
+      },
+      "title": "Dados",
+      "type": "object"
+    },
+    "fontes": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "minItems": 2,
+      "title": "Fontes",
+      "type": "array"
+    },
+    "NaoContatar": {
+      "title": "Naocontatar",
+      "type": "boolean"
+    },
+    "Validado": {
+      "title": "Validado",
+      "type": "boolean"
+    },
+    "conflito": {
+      "title": "Conflito",
+      "type": "boolean"
+    },
+    "criterios": {
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f]+$": {
+          "type": "boolean"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 2000,
+        "minLength": 1
+      },
+      "title": "Criterios",
+      "type": "object"
+    },
+    "notas": {
+      "patternProperties": {
+        "^[^\\x00-\\x1f\\x7f]+$": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 2000,
+        "minLength": 1
+      },
+      "title": "Notas",
+      "type": "object"
+    },
+    "motivo": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Motivo",
+      "type": "string"
+    },
+    "hipotese": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Hipotese",
+      "type": "string"
+    },
+    "gancho": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Gancho",
+      "type": "string"
+    },
+    "base_gancho": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Base Gancho",
+      "type": "string"
+    },
+    "qualidade": {
+      "items": {
+        "maximum": 2,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "title": "Qualidade",
+      "type": "array"
+    },
+    "filial_distinta": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Filial Distinta"
+    }
+  },
+  "required": [
+    "ID",
+    "consulta",
+    "dados",
+    "fontes",
+    "NaoContatar",
+    "Validado",
+    "conflito",
+    "criterios",
+    "notas",
+    "motivo",
+    "hipotese",
+    "gancho",
+    "base_gancho",
+    "qualidade"
+  ],
+  "title": "Prospect",
+  "type": "object"
+}
