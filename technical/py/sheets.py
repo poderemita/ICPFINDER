@@ -1,4 +1,4 @@
-"""Plano local de sincronização. O conector autorizado executa e relê as gravações."""
+"""Local sync plan. The authorized connector writes and verifies changes."""
 
 import json
 import sys
@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 def reconcile(local, remote):
     header = remote[0] if remote else local[0]
     if len(set(header)) != len(header) or not set(local[0]) <= set(header):
-        raise ValueError("Cabeçalhos incompatíveis, use aba própria")
+        raise ValueError("Incompatible headers. Use a dedicated worksheet.")
     ids = {}
     for i, row in enumerate(remote[1:], 2):
         if not any(row):
@@ -18,18 +18,18 @@ def reconcile(local, remote):
         d = dict(zip(header, row))
         key = str(d.get("ID") or "").strip().casefold()
         if not key or key in ids:
-            raise ValueError("ID ausente ou repetido no destino")
+            raise ValueError("Missing or duplicate ID in the destination")
         ids[key] = (i, d)
-    result = {"cabecalho": header, "novos": [], "conflitos": [], "confirmados": []}
+    result = {"header": header, "new": [], "conflicts": [], "confirmed": []}
     seen = set()
     for row in local[1:]:
         d = dict(zip(local[0], row))
         k = str(d["ID"] or "").strip().casefold()
         if not k or k in seen:
-            raise ValueError("ID local inválido")
+            raise ValueError("Invalid local ID")
         seen.add(k)
         if k not in ids:
-            result["novos"].append([d.get(f) for f in header])
+            result["new"].append([d.get(f) for f in header])
         else:
             n, old = ids[k]
             changes = [
@@ -38,11 +38,11 @@ def reconcile(local, remote):
                 if old.get(f) != v and not (v is None and old.get(f) == "")
             ]
             if changes:
-                result["conflitos"].append(
-                    {"ID": d["ID"], "linha": n, "campos": changes}
+                result["conflicts"].append(
+                    {"ID": d["ID"], "row_number": n, "fields": changes}
                 )
             else:
-                result["confirmados"].append(d["ID"])
+                result["confirmed"].append(d["ID"])
     return result
 
 

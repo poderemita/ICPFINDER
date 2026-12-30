@@ -1,4 +1,4 @@
-"""Contratos ICPFINDER 2.0."""
+"""ICPFINDER 2.0 data contracts."""
 
 import re
 import unicodedata
@@ -35,15 +35,15 @@ networks = {
     "Facebook": ("facebook.com", r"/[\w.-]+"),
     "Maps": ("google.com", r"/maps/place/.+"),
 }
-channels = ["Email", "Website", "Formulário", *networks]
+channels = ["Email", "Website", "Contact Form", *networks]
 weights = {
-    "segmento": 20,
-    "oferta": 20,
-    "necessidade": 20,
-    "momento": 10,
-    "atividade": 10,
-    "geografia": 10,
-    "acesso": 10,
+    "segment": 20,
+    "offer": 20,
+    "need": 20,
+    "timing": 10,
+    "activity": 10,
+    "geography": 10,
+    "access": 10,
 }
 
 
@@ -68,7 +68,7 @@ def clean_url(s, field=""):
         or not re.fullmatch(r"(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,63}", h)
         or h.endswith((".local", ".internal", ".localhost"))
     ):
-        raise ValueError("URL não pública ou malformada")
+        raise ValueError("Invalid or nonpublic URL")
     p = u.path.rstrip("/")
     q = urlencode(
         [
@@ -98,14 +98,14 @@ def clean_url(s, field=""):
                 "/events",
             )
         ):
-            raise ValueError("Perfil inválido em " + field)
+            raise ValueError("Invalid profile for " + field)
         h = domain
         if field in ("Instagram", "Facebook", "TikTok"):
             p = p.lower()
         if field == "Facebook" and p == "/profile.php":
             ident = dict(parse_qsl(q)).get("id", "")
             if not ident.isdigit():
-                raise ValueError("ID ausente")
+                raise ValueError("Missing ID")
             q = "id=" + ident
         elif field != "Maps":
             q = ""
@@ -129,113 +129,118 @@ class Base(BaseModel):
 class Evidence(Base):
     url: Text
     editor: Text
-    tipo: Literal["primária", "independente", "apoio"]
-    data: date
-    fatos: dict[Text, Text] = Field(min_length=1)
+    type: Literal["primary", "independent", "supporting"]
+    checked_on: date
+    facts: dict[Text, Text] = Field(min_length=1)
 
     @model_validator(mode="after")
     def valid(self):
         self.url = clean_url(self.url)
-        if self.data > date.today():
-            raise ValueError("Fonte futura")
+        if self.checked_on > date.today():
+            raise ValueError("Source date is in the future")
         return self
 
 
 class Query(Base):
-    consulta: Text
-    regiao: Text
-    fonte: Text
-    minutos: float = Field(gt=0)
-    candidatos: Count
-    rejeicoes: dict[Text, Count] = {}
-    data: date
+    query: Text
+    region: Text
+    source: Text
+    minutes: float = Field(gt=0)
+    candidates: Count
+    rejections: dict[Text, Count] = {}
+    checked_on: date
 
     @model_validator(mode="after")
     def valid(self):
-        if self.data > date.today() or sum(self.rejeicoes.values()) > self.candidatos:
-            raise ValueError("Consulta inconsistente")
+        if (
+            self.checked_on > date.today()
+            or sum(self.rejections.values()) > self.candidates
+        ):
+            raise ValueError("Inconsistent query totals or date")
         return self
 
 
 class Campaign(Base):
-    versao: Literal["2.0"]
-    pais: Text
-    regiao: Text
-    unidade: Text
-    objetivo: Text
-    nicho: Text
-    analise: Text
-    requisitos: list[Text] = Field(min_length=1)
-    vetos: list[Text]
-    pesos: dict[Text, Point] = weights
-    validade: StrictInt = Field(default=90, ge=1, le=365)
-    consultas: dict[Text, Query] = Field(min_length=1)
-    exclusoes: list[Text] = []
-    correcoes: list[Text] = []
-    meta: StrictInt = Field(gt=0)
+    version: Literal["2.0"]
+    country: Text
+    region: Text
+    unit: Text
+    objective: Text
+    niche: Text
+    analysis: Text
+    requirements: list[Text] = Field(min_length=1)
+    disqualifiers: list[Text]
+    weights: dict[Text, Point] = Field(default_factory=lambda: weights.copy())
+    max_age_days: StrictInt = Field(default=90, ge=1, le=365)
+    queries: dict[Text, Query] = Field(min_length=1)
+    exclusions: list[Text] = []
+    corrections: list[Text] = []
+    target: StrictInt = Field(gt=0)
 
     @model_validator(mode="after")
     def valid(self):
-        if set(self.pesos) != set(weights) or sum(self.pesos.values()) != 100:
-            raise ValueError("Pesos inválidos")
-        if len(set(self.requisitos + self.vetos)) != len(self.requisitos + self.vetos):
-            raise ValueError("Critérios repetidos")
+        if set(self.weights) != set(weights) or sum(self.weights.values()) != 100:
+            raise ValueError("Invalid weights")
+        if len(set(self.requirements + self.disqualifiers)) != len(
+            self.requirements + self.disqualifiers
+        ):
+            raise ValueError("Duplicate criteria")
         return self
 
 
 class Prospect(Base):
     ID: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,80}$")]
-    consulta: Text
-    dados: dict[Text, Text]
-    fontes: list[Evidence] = Field(min_length=2)
-    NaoContatar: StrictBool
-    Validado: StrictBool
-    conflito: StrictBool
-    criterios: dict[Text, StrictBool]
-    notas: dict[Text, Point]
-    motivo: Text
-    hipotese: Text
-    gancho: Text
-    base_gancho: Text
-    qualidade: Annotated[
+    query: Text
+    details: dict[Text, Text]
+    sources: list[Evidence] = Field(min_length=2)
+    do_not_contact: StrictBool
+    verified: StrictBool
+    conflict: StrictBool
+    criteria: dict[Text, StrictBool]
+    scores: dict[Text, Point]
+    reason: Text
+    hypothesis: Text
+    hook: Text
+    hook_field: Text
+    quality: Annotated[
         list[Annotated[StrictInt, Field(ge=0, le=2)]], Field(min_length=5, max_length=5)
     ]
-    filial_distinta: Text | None = None
+    branch_evidence: Text | None = None
 
 
 def qualify(p, c):
-    d = p.dados
+    d = p.details
     if (
-        not {"Nome", "Região", "Nicho", "Experiência", p.base_gancho} <= d.keys()
+        not {"Name", "Region", "Niche", "Experience", p.hook_field} <= d.keys()
         or not set(channels) & d.keys()
     ):
-        raise ValueError("Dados ou canal ausentes")
+        raise ValueError("Missing details or contact channel")
     reserved = {
         "ID",
-        "Classe",
+        "Tier",
         "Fit",
-        "Identidade",
-        "Contato",
-        "Oportunidade",
-        "Gancho",
-        "Hipótese",
-        "Motivo",
-        "Qualidade",
-        "Consulta",
-        "Verificado em",
-        "Fonte",
-        "NaoContatar",
+        "Identity",
+        "Contact",
+        "Opportunity",
+        "Hook",
+        "Hypothesis",
+        "Reason",
+        "Quality",
+        "Query",
+        "Verified on",
+        "Source",
+        "do_not_contact",
     }
     if set(map(norm, d)) & set(map(norm, reserved)) or len(set(map(norm, d))) != len(d):
-        raise ValueError("Coluna reservada ou duplicada")
-    if p.consulta not in c.consultas or set(p.notas) != set(weights):
-        raise ValueError("Consulta ou notas inválidas")
-    if not p.Validado or p.conflito:
-        raise ValueError("Revisão factual pendente")
-    if set(p.criterios) != set(c.requisitos + c.vetos):
-        raise ValueError("Critérios incompletos")
-    if not all(p.criterios[k] for k in c.requisitos) or any(
-        p.criterios[k] for k in c.vetos
+        raise ValueError("Reserved or duplicate column")
+    if p.query not in c.queries or set(p.scores) != set(weights):
+        raise ValueError("Invalid query or scores")
+    if not p.verified or p.conflict:
+        raise ValueError("Fact check pending")
+    if set(p.criteria) != set(c.requirements + c.disqualifiers):
+        raise ValueError("Incomplete criteria")
+    if not all(p.criteria[k] for k in c.requirements) or any(
+        p.criteria[k] for k in c.disqualifiers
     ):
         return None
     contacts = set(channels) & d.keys()
@@ -247,57 +252,57 @@ def qualify(p, c):
                 or d[f].startswith(".")
                 or ".@" in d[f]
             ):
-                raise ValueError("E-mail inválido")
+                raise ValueError("Invalid email address")
             d[f] = d[f].lower()
         else:
             d[f] = clean_url(d[f], f)
     covered = set()
-    for e in p.fontes:
-        if (date.today() - e.data).days > c.validade:
-            raise ValueError("Revalidar fonte vencida")
-        for k, v in e.fatos.items():
+    for e in p.sources:
+        if (date.today() - e.checked_on).days > c.max_age_days:
+            raise ValueError("Recheck an outdated source")
+        for k, v in e.facts.items():
             if k in channels:
                 v = v.lower() if k == "Email" else clean_url(v, k)
             if d.get(k) != v:
-                raise ValueError("Evidência divergente em " + k)
+                raise ValueError("Conflicting evidence for " + k)
             covered.add(k)
     if set(d) != covered:
-        raise ValueError("Campo sem evidência")
-    primary = [e for e in p.fontes if e.tipo == "primária" and "Nome" in e.fatos]
-    others = [e for e in p.fontes if e.tipo == "independente" and "Nome" in e.fatos]
+        raise ValueError("Missing field evidence")
+    primary = [e for e in p.sources if e.type == "primary" and "Name" in e.facts]
+    others = [e for e in p.sources if e.type == "independent" and "Name" in e.facts]
     if not any(
         domain(a.url) != domain(b.url) and norm(a.editor) != norm(b.editor)
         for a in primary
         for b in others
     ):
-        raise ValueError("Identidade sem corroboração independente")
+        raise ValueError("Identity lacks independent corroboration")
     if not contacts <= set().union(
-        *(e.fatos.keys() for e in p.fontes if e.tipo == "primária")
+        *(e.facts.keys() for e in p.sources if e.type == "primary")
     ):
-        raise ValueError("Canal sem fonte primária")
-    fit = round(sum(p.notas[k] * v for k, v in c.pesos.items()) / 100, 2)
-    opportunity = round((p.notas["necessidade"] + p.notas["momento"]) / 2, 2)
-    identity = 100 if any("Região" in e.fatos for e in others) else 80
-    contact = 100 if any(contacts & e.fatos.keys() for e in others) else 75
+        raise ValueError("Channel lacks a primary source")
+    fit = round(sum(p.scores[k] * v for k, v in c.weights.items()) / 100, 2)
+    opportunity = round((p.scores["need"] + p.scores["timing"]) / 2, 2)
+    identity = 100 if any("Region" in e.facts for e in others) else 80
+    contact = 100 if any(contacts & e.facts.keys() for e in others) else 75
     grade = (
         "A"
-        if fit >= 80 and opportunity >= 60 and sum(p.qualidade) >= 8 and identity == 100
+        if fit >= 80 and opportunity >= 60 and sum(p.quality) >= 8 and identity == 100
         else "B"
         if fit >= 60
         else "C"
     )
     return {
         "ID": p.ID,
-        "Classe": grade,
+        "Tier": grade,
         "Fit": fit,
-        "Identidade": identity,
-        "Contato": contact,
-        "Oportunidade": opportunity,
+        "Identity": identity,
+        "Contact": contact,
+        "Opportunity": opportunity,
         **d,
-        "Motivo": p.motivo,
-        "Hipótese": p.hipotese,
-        "Gancho": p.gancho,
-        "Qualidade": sum(p.qualidade),
-        "Consulta": p.consulta,
-        "Verificado em": min(e.data for e in p.fontes).isoformat(),
+        "Reason": p.reason,
+        "Hypothesis": p.hypothesis,
+        "Hook": p.hook,
+        "Quality": sum(p.quality),
+        "Query": p.query,
+        "Verified on": min(e.checked_on for e in p.sources).isoformat(),
     }

@@ -9,50 +9,50 @@ from unittest.mock import patch
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py"))
-from exportar import run
-from modelos import Campaign, Evidence, Prospect, clean_url, weights
+from export_batch import run
+from models import Campaign, Evidence, Prospect, clean_url, weights
 
 today = date.today().isoformat()
 
 
 def candidate(i=1):
     d = {
-        "Nome": f"Escola {i}",
-        "Região": "Recife",
-        "Nicho": "Educação",
-        "Experiência": "Oficinas desde 2020",
-        "Website": f"https://escola{i}.test",
-        "Email": f"oi@escola{i}.test",
-        "Instagram": f"https://instagram.com/escola{i}",
+        "Name": f"School {i}",
+        "Region": "Recife",
+        "Niche": "Education",
+        "Experience": "Hosting workshops since 2020",
+        "Website": f"https://school{i}.test",
+        "Email": f"hello@school{i}.test",
+        "Instagram": f"https://instagram.com/school{i}",
     }
     return {
         "ID": f"ORG-{i}",
-        "consulta": "q1",
-        "dados": d,
-        "NaoContatar": False,
-        "Validado": True,
-        "conflito": False,
-        "criterios": {"oficinas": True, "encerrada": False},
-        "notas": {k: 90 for k in weights},
-        "motivo": "Oficinas ativas",
-        "hipotese": "Pode precisar de materiais",
-        "gancho": "Oficinas desde 2020",
-        "base_gancho": "Experiência",
-        "qualidade": [2] * 5,
-        "fontes": [
+        "query": "q1",
+        "details": d,
+        "do_not_contact": False,
+        "verified": True,
+        "conflict": False,
+        "criteria": {"workshops": True, "closed": False},
+        "scores": {k: 90 for k in weights},
+        "reason": "Ongoing workshops",
+        "hypothesis": "May need supplies",
+        "hook": "Hosting workshops since 2020",
+        "hook_field": "Experience",
+        "quality": [2] * 5,
+        "sources": [
             {
                 "url": d["Website"],
-                "editor": d["Nome"],
-                "tipo": "primária",
-                "data": today,
-                "fatos": d.copy(),
+                "editor": d["Name"],
+                "type": "primary",
+                "checked_on": today,
+                "facts": d.copy(),
             },
             {
-                "url": f"https://diretorio.test/{i}",
-                "editor": "Associação",
-                "tipo": "independente",
-                "data": today,
-                "fatos": {"Nome": d["Nome"], "Região": d["Região"]},
+                "url": f"https://directory.test/{i}",
+                "editor": "Association",
+                "type": "independent",
+                "checked_on": today,
+                "facts": {"Name": d["Name"], "Region": d["Region"]},
             },
         ],
     }
@@ -60,27 +60,27 @@ def candidate(i=1):
 
 def campaign(*rows):
     return {
-        "versao": "2.0",
-        "pais": "Brasil",
-        "regiao": "Recife",
-        "unidade": "empresa",
-        "nicho": "Educação",
-        "meta": 10,
-        "objetivo": "Parcerias com escolas",
-        "analise": "Amostra fictícia de Recife.",
-        "requisitos": ["oficinas"],
-        "vetos": ["encerrada"],
-        "consultas": {
+        "version": "2.0",
+        "country": "Brazil",
+        "region": "Recife",
+        "unit": "company",
+        "niche": "Education",
+        "target": 10,
+        "objective": "School partnerships",
+        "analysis": "Synthetic sample from Recife.",
+        "requirements": ["workshops"],
+        "disqualifiers": ["closed"],
+        "queries": {
             "q1": {
-                "consulta": "escolas Recife",
-                "regiao": "Recife",
-                "fonte": "Diretório",
-                "minutos": 5,
-                "candidatos": len(rows),
-                "data": today,
+                "query": "schools Recife",
+                "region": "Recife",
+                "source": "Directory",
+                "minutes": 5,
+                "candidates": len(rows),
+                "checked_on": today,
             }
         },
-        "registros": list(rows),
+        "records": list(rows),
     }
 
 
@@ -92,13 +92,13 @@ class Tests(unittest.TestCase):
         self.tech = self.root / "technical"
         self.tech.mkdir()
 
-    def stage(self, data, name="lote"):
+    def stage(self, data, name="batch"):
         self.f = self.tech / (name + ".json")
         self.f.write_text(json.dumps(data), encoding="utf8")
         self.token = run(self.f)
-        return json.loads(
-            self.f.with_suffix(".auditoria.json").read_text(encoding="utf8")
-        )["contagens"]
+        return json.loads(self.f.with_suffix(".audit.json").read_text(encoding="utf8"))[
+            "counts"
+        ]
 
     def pub(self):
         return Path(run(self.f, self.token))
@@ -120,13 +120,13 @@ class Tests(unittest.TestCase):
 
     def test_null_isolated(self):
         self.assertEqual(
-            self.stage(campaign(dict(candidate(), fontes=None), candidate(), None)),
+            self.stage(campaign(dict(candidate(), sources=None), candidate(), None)),
             {"QUALIFIED": 1, "REVIEW": 2},
         )
 
     def test_refusal_first(self):
         self.assertEqual(
-            self.stage(campaign(candidate(), dict(candidate(), NaoContatar=True))),
+            self.stage(campaign(candidate(), dict(candidate(), do_not_contact=True))),
             {"SUPPRESSED": 2},
         )
         self.pub()
@@ -136,41 +136,41 @@ class Tests(unittest.TestCase):
         items = []
         for i in range(8):
             p = candidate(i)
-            e = p["fontes"][1]
+            e = p["sources"][1]
             if i == 0:
-                e["url"] = "https://blog.escola0.test"
+                e["url"] = "https://blog.school0.test"
             if i == 1:
-                e["editor"] = "Escola 1"
+                e["editor"] = "School 1"
             if i == 2:
-                e["data"] = "2001-01-01"
+                e["checked_on"] = "2001-01-01"
             if i == 3:
-                e["fatos"]["Nome"] = "Outra"
+                e["facts"]["Name"] = "Other"
             if i == 4:
-                p["dados"]["Instagram"] = "https://fake.test/person"
+                p["details"]["Instagram"] = "https://fake.test/person"
             if i == 5:
-                p["dados"]["Extra"] = "Sem fonte"
+                p["details"]["Extra"] = "No source"
             if i == 6:
-                p["fontes"] = []
+                p["sources"] = []
             if i == 7:
-                e["data"] = (date.today() + timedelta(days=1)).isoformat()
+                e["checked_on"] = (date.today() + timedelta(days=1)).isoformat()
             items.append(p)
         self.assertEqual(self.stage(campaign(*items)), {"REVIEW": 8})
 
     def test_tracking(self):
         p = candidate(2)
-        for d in (p["dados"], p["fontes"][0]["fatos"]):
-            d["Website"] = "http://www.escola1.test/?utm_source=aa#x"
+        for d in (p["details"], p["sources"][0]["facts"]):
+            d["Website"] = "http://www.school1.test/?utm_source=aa#x"
         self.assertEqual(
             self.stage(campaign(candidate(), p)), {"QUALIFIED": 1, "REVIEW": 1}
         )
 
     def test_branches(self):
         p = candidate(2)
-        for d in (p["dados"], p["fontes"][0]["fatos"]):
-            d.update(Website="https://escola1.test", Endereço="Rua B")
-        p["filial_distinta"] = "Endereço e responsável confirmados"
+        for d in (p["details"], p["sources"][0]["facts"]):
+            d.update(Website="https://school1.test", Address="Street B")
+        p["branch_evidence"] = "Address and manager verified"
         self.assertEqual(
-            self.stage(dict(campaign(candidate(), p), unidade="filial")),
+            self.stage(dict(campaign(candidate(), p), unit="branch")),
             {"QUALIFIED": 2},
         )
 
@@ -198,24 +198,69 @@ class Tests(unittest.TestCase):
 
     def test_xlsx(self):
         p = candidate()
-        p["gancho"] = "=2+2"
+        p["hook"] = "=2+2"
         self.stage(campaign(p))
         path = self.pub()
         w = load_workbook(path / "prospects.xlsx")
         self.assertEqual(len(w.sheetnames), 8)
-        self.assertEqual(w["Personalização"]["E2"].data_type, "s")
+        self.assertEqual(w["Personalization"]["E2"].data_type, "s")
         self.assertEqual(w["Prospects"]["C2"].value, "A")
         w.close()
         with self.assertRaises(FileExistsError):
             self.pub()
         self.assertEqual(self.stage(campaign(candidate()), "second"), {"DUPLICATE": 1})
-        self.assertIn("escola1.test", (self.tech / "second.plano.json").read_text())
+        self.assertIn("school1.test", (self.tech / "second.plan.json").read_text())
+
+    def test_us_english_deliverables(self):
+        p = candidate()
+        p["details"]["Name"] = "São Paulo Studio"
+        for source in p["sources"]:
+            source["facts"]["Name"] = p["details"]["Name"]
+        self.stage(campaign(p, dict(candidate(2), conflict=True)))
+        path = self.pub()
+        self.assertEqual(
+            {f.name for f in path.iterdir()},
+            {"prospects.xlsx", "decision.md", "manifest.json"},
+        )
+        wb = load_workbook(path / "prospects.xlsx")
+        try:
+            self.assertEqual(
+                wb.sheetnames,
+                [
+                    "Dashboard",
+                    "Prospects",
+                    "Priority A",
+                    "Personalization",
+                    "Channels",
+                    "Evidence",
+                    "Geography",
+                    "Quality",
+                ],
+            )
+            self.assertEqual(wb["Prospects"]["B2"].value, "São Paulo Studio")
+            self.assertEqual(wb["Quality"]["A2"].value, "Fact check pending")
+            self.assertIn("Verified on", list(next(wb["Prospects"].values)))
+        finally:
+            wb.close()
+        brief = (path / "decision.md").read_text(encoding="utf8")
+        for term in [
+            "Results by search query",
+            "Priorities",
+            "Business hypothesis",
+            "São Paulo Studio",
+        ]:
+            self.assertIn(term, brief)
+        self.assertIn(
+            "Search performance history",
+            (self.tech / "performance.md").read_text(encoding="utf8"),
+        )
+        self.assertTrue((self.tech / "batch.audit.json").is_file())
 
     def test_elimination(self):
         self.assertEqual(
             self.stage(
                 campaign(
-                    dict(candidate(), criterios={"oficinas": True, "encerrada": True})
+                    dict(candidate(), criteria={"workshops": True, "closed": True})
                 )
             ),
             {"REJECTED": 1},
@@ -243,58 +288,58 @@ class Tests(unittest.TestCase):
     def test_integrity(self):
         self.stage(campaign(candidate()))
         with (
-            patch("relatorio.verify", side_effect=ValueError("falha")),
+            patch("reporting.verify", side_effect=ValueError("failure")),
             self.assertRaises(ValueError),
         ):
             self.pub()
-        self.assertFalse((self.root / "output/lote").exists())
+        self.assertFalse((self.root / "output/batch").exists())
         self.pub()
 
 
 class TestPlanning(unittest.TestCase):
     def test_pilot(self):
-        from exportar import prepare
+        from export_batch import prepare
 
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "technical" / "briefing.json"
             path.parent.mkdir()
             data = {
-                "pais": "BR",
-                "regiao": "Nacional",
-                "nicho": "ensino",
-                "pesos_geo": {"demanda": 100},
-                "indicadores": {
+                "country": "BR",
+                "region": "Nationwide",
+                "niche": "education",
+                "geo_weights": {"demand": 100},
+                "indicators": {
                     r: {
-                        "data": today,
-                        "fontes": ["https://fonte.test"],
-                        "notas": {"demanda": n},
+                        "checked_on": today,
+                        "sources": ["https://source.test"],
+                        "scores": {"demand": n},
                     }
                     for r, n in [("A", 10), ("B", 95)]
                 },
             }
             path.write_text(json.dumps(data))
             self.assertEqual(
-                json.loads(prepare(path).read_text(encoding="utf8"))["piloto"][0][
-                    "regiao"
+                json.loads(prepare(path).read_text(encoding="utf8"))["pilot"][0][
+                    "region"
                 ],
                 "B",
             )
 
     def test_labels(self):
-        from avaliar import evaluate
+        from evaluate import evaluate
 
         audit = {
-            "linhas": [
-                {"linha": 1, "estado": "QUALIFIED"},
-                {"linha": 2, "estado": "REVIEW"},
+            "rows": [
+                {"row_number": 1, "status": "QUALIFIED"},
+                {"row_number": 2, "status": "REVIEW"},
             ]
         }
         labels = {
-            "1": {"elegivel": True, "excluido": False, "identidade": True},
-            "2": {"elegivel": True, "excluido": False},
+            "1": {"eligible": True, "excluded": False, "identity": True},
+            "2": {"eligible": True, "excluded": False},
         }
         result = evaluate(audit, labels)
-        self.assertEqual((result["precisao"], result["cobertura"]), (1, 0.5))
+        self.assertEqual((result["precision"], result["recall"]), (1, 0.5))
 
 
 class Additional(unittest.TestCase):
@@ -308,7 +353,7 @@ class Additional(unittest.TestCase):
             wb.active.title = "Prospects"
             wb.active.append(["ID", "Instagram", "NaoContatar"])
             wb.active.append(
-                ["old", "https://www.instagram.com/ESCOLA1/?utm_medium=a", True]
+                ["old", "https://www.instagram.com/SCHOOL1/?utm_medium=a", True]
             )
             wb.save(path / "prospects.xlsx")
             f = Path(t) / "technical" / "new.json"
@@ -316,8 +361,8 @@ class Additional(unittest.TestCase):
             f.write_text(json.dumps(campaign(candidate())))
             run(f)
             self.assertEqual(
-                json.loads(f.with_suffix(".auditoria.json").read_text(encoding="utf8"))[
-                    "contagens"
+                json.loads(f.with_suffix(".audit.json").read_text(encoding="utf8"))[
+                    "counts"
                 ],
                 {"SUPPRESSED": 1},
             )
@@ -325,25 +370,25 @@ class Additional(unittest.TestCase):
     def test_sheets(self):
         from sheets import reconcile
 
-        current = [["ID", "Nome"], ["1", "A"], ["2", "B"]]
-        remote = [["Nome", "ID", "Notas"], ["A", "1", "preservar"]]
-        self.assertEqual(reconcile(current, remote)["novos"], [["B", "2", None]])
+        current = [["ID", "Name"], ["1", "A"], ["2", "B"]]
+        remote = [["Name", "ID", "Notes"], ["A", "1", "preserve"]]
+        self.assertEqual(reconcile(current, remote)["new"], [["B", "2", None]])
         remote.append(["C", "2"])
-        self.assertEqual(reconcile(current, remote)["conflitos"][0]["campos"], ["Nome"])
+        self.assertEqual(reconcile(current, remote)["conflicts"][0]["fields"], ["Name"])
         remote[2][0] = "B"
-        self.assertEqual(reconcile(current, remote)["confirmados"], ["1", "2"])
+        self.assertEqual(reconcile(current, remote)["confirmed"], ["1", "2"])
         with self.assertRaises(ValueError):
             reconcile(current, remote + [["A", "1"]])
 
     def test_example(self):
-        doc = (Path(__file__).parents[1] / "exportacao.md").read_text(encoding="utf8")
-        data = json.loads(doc[doc.index("    {\n") : doc.index("\n\nCada campo")])
-        c = Campaign.model_validate({k: v for k, v in data.items() if k != "registros"})
-        p = Prospect.model_validate(data["registros"][0])
-        from modelos import qualify
+        doc = (Path(__file__).parents[1] / "export.md").read_text(encoding="utf8")
+        data = json.loads(doc[doc.index("    {\n") : doc.index("\n\nEach field")])
+        c = Campaign.model_validate({k: v for k, v in data.items() if k != "records"})
+        p = Prospect.model_validate(data["records"][0])
+        from models import qualify
 
-        for e in p.fontes:
-            e.data = date.today()
+        for e in p.sources:
+            e.checked_on = date.today()
         self.assertEqual(qualify(p, c)["ID"], "ORG-001")
 
 

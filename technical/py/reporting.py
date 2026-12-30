@@ -2,7 +2,7 @@ import math
 import re
 from collections import Counter
 
-from modelos import channels
+from models import channels
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -39,7 +39,7 @@ def sheet(wb, name, fields, rows):
                 c.data_type = "s"
             link = (
                 i > 1
-                and k in channels[1:] + ["Fonte"]
+                and k in channels[1:] + ["Source"]
                 and isinstance(v, str)
                 and v.startswith(("https://", "http://"))
             )
@@ -56,7 +56,7 @@ def sheet(wb, name, fields, rows):
                 fgColor="102446"
                 if i == 1
                 else "DBF7F1"
-                if k == "Classe" and v == "A"
+                if k == "Tier" and v == "A"
                 else "EFF4FF"
                 if i % 2 == 0
                 else "FFFFFF",
@@ -71,7 +71,7 @@ def verify(path, plans):
     wb = load_workbook(path)
     try:
         if wb.sheetnames != list(plans):
-            raise ValueError("Abas divergentes")
+            raise ValueError("Worksheet mismatch")
         for name, (fields, rows) in plans.items():
             ws = wb[name]
             if (
@@ -84,14 +84,14 @@ def verify(path, plans):
                 for k, cell in zip(fields, cells):
                     v = rows[i - 1].get(k) if i else k
                     if cell.data_type == "f" or cell.value != v:
-                        raise ValueError(f"{name} {cell.coordinate} divergente")
+                        raise ValueError(f"{name} {cell.coordinate} mismatch")
                     if (
                         i
                         and v
-                        and k in channels[1:] + ["Fonte"]
+                        and k in channels[1:] + ["Source"]
                         and (not cell.hyperlink or cell.hyperlink.target != v)
                     ):
-                        raise ValueError("Link divergente")
+                        raise ValueError("Hyperlink mismatch")
     finally:
         wb.close()
 
@@ -99,100 +99,100 @@ def verify(path, plans):
 def report(folder, c, events):
     accepted = sorted(
         [p for _, s, _, p in events if s == "QUALIFIED"],
-        key=lambda p: (p["row"]["Classe"], -p["row"]["Fit"]),
+        key=lambda p: (p["row"]["Tier"], -p["row"]["Fit"]),
     )
     rows = [p["row"] for p in accepted]
     counts = Counter(s for _, s, _, _ in events)
-    total = sum(q.candidatos for q in c.consultas.values())
-    minutes = sum(q.minutos for q in c.consultas.values())
+    total = sum(q.candidates for q in c.queries.values())
+    minutes = sum(q.minutes for q in c.queries.values())
     metrics = {
-        "Candidatos encontrados": total,
-        "Registros submetidos": len(events),
-        "Aprovados": len(rows),
-        "Meta": c.meta,
-        "Aproveitamento (%)": round(100 * len(rows) / max(total, 1), 2),
-        "Minutos por aprovado": round(minutes / len(rows), 2)
+        "Candidates found": total,
+        "Records submitted": len(events),
+        "Approved": len(rows),
+        "Target": c.target,
+        "Approval rate (%)": round(100 * len(rows) / max(total, 1), 2),
+        "Minutes per approved prospect": round(minutes / len(rows), 2)
         if rows
-        else "Sem aprovados",
-        "Última consulta": max(q.data for q in c.consultas.values()).isoformat(),
+        else "No approved prospects",
+        "Most recent search": max(q.checked_on for q in c.queries.values()).isoformat(),
         **{k: counts[k] for k in ["SUPPRESSED", "DUPLICATE", "REJECTED", "REVIEW"]},
-        **{"Classe " + k: sum(r["Classe"] == k for r in rows) for k in "ABC"},
-        **{"Com " + k: sum(k in r for r in rows) for k in channels},
+        **{"Tier " + k: sum(r["Tier"] == k for r in rows) for k in "ABC"},
+        **{"With " + k: sum(k in r for r in rows) for k in channels},
     }
     geo = []
-    for code, q in c.consultas.items():
-        n = sum(r["Consulta"] == code for r in rows)
-        if n + sum(q.rejeicoes.values()) > q.candidatos:
-            raise ValueError("Denominador inconsistente")
+    for code, q in c.queries.items():
+        n = sum(r["Query"] == code for r in rows)
+        if n + sum(q.rejections.values()) > q.candidates:
+            raise ValueError("Inconsistent sample size")
         geo.append(
             {
-                "Consulta": code,
-                "Região": q.regiao,
-                "Origem": q.fonte,
-                "Amostra": q.candidatos,
-                "Aprovados": n,
-                "Taxa (%)": round(100 * n / max(1, q.candidatos), 2),
-                "Aprovados/h": round(60 * n / q.minutos, 2),
-                "Data": q.data.isoformat(),
+                "Query": code,
+                "Region": q.region,
+                "Search source": q.source,
+                "Sample": q.candidates,
+                "Approved": n,
+                "Approval rate (%)": round(100 * n / max(1, q.candidates), 2),
+                "Approved per hour": round(60 * n / q.minutes, 2),
+                "Date": q.checked_on.isoformat(),
             }
         )
     evidence = [
         {
             "ID": p["row"]["ID"],
-            "Campo": k,
-            "Valor": p["row"][k],
-            "Fonte": e["url"],
+            "Field": k,
+            "Value": p["row"][k],
+            "Source": e["url"],
             "Editor": e["editor"],
-            "Tipo": e["tipo"],
-            "Data": e["data"],
+            "Type": e["type"],
+            "Date": e["checked_on"],
         }
         for p in accepted
         for e in p["sources"]
-        for k in e["fatos"]
+        for k in e["facts"]
     ]
     fields = list(
         dict.fromkeys(
             [
                 "ID",
-                "Nome",
-                "Classe",
-                "Região",
-                "Nicho",
+                "Name",
+                "Tier",
+                "Region",
+                "Niche",
                 "Fit",
-                "Identidade",
-                "Contato",
-                "Oportunidade",
+                "Identity",
+                "Contact",
+                "Opportunity",
                 *channels,
             ]
             + [k for r in rows for k in r]
         )
     )
     reasons = Counter(reason for _, s, reason, _ in events if s != "QUALIFIED")
-    for q in c.consultas.values():
-        reasons.update(q.rejeicoes)
+    for q in c.queries.values():
+        reasons.update(q.rejections)
     plans = {
         "Dashboard": (
-            ["Indicador", "Valor"],
-            [{"Indicador": k, "Valor": v} for k, v in metrics.items()],
+            ["Metric", "Value"],
+            [{"Metric": k, "Value": v} for k, v in metrics.items()],
         ),
         "Prospects": (fields, rows),
-        "Prioridade A": (
-            ["ID", "Nome", "Fit", "Motivo", "Gancho"],
-            [r for r in rows if r["Classe"] == "A"],
+        "Priority A": (
+            ["ID", "Name", "Fit", "Reason", "Hook"],
+            [r for r in rows if r["Tier"] == "A"],
         ),
-        "Personalização": (
-            ["ID", "Nome", "Experiência", "Hipótese", "Gancho", "Base", "Qualidade"],
+        "Personalization": (
+            ["ID", "Name", "Experience", "Hypothesis", "Hook", "Base", "Quality"],
             [dict(p["row"], Base=p["hook"]) for p in accepted],
         ),
-        "Canais": (["ID", "Nome", *channels], rows),
-        "Evidências": (
-            ["ID", "Campo", "Valor", "Fonte", "Editor", "Tipo", "Data"],
+        "Channels": (["ID", "Name", *channels], rows),
+        "Evidence": (
+            ["ID", "Field", "Value", "Source", "Editor", "Type", "Date"],
             evidence,
         ),
-        "Geografia": (list(geo[0]), geo),
-        "Qualidade": (
-            ["Motivo", "Quantidade"],
-            [{"Motivo": k, "Quantidade": v} for k, v in reasons.items()],
+        "Geography": (list(geo[0]), geo),
+        "Quality": (
+            ["Reason", "Count"],
+            [{"Reason": k, "Count": v} for k, v in reasons.items()],
         ),
     }
     wb = Workbook()
@@ -203,28 +203,28 @@ def report(folder, c, events):
     wb.save(path)
     verify(path, plans)
     lines = [
-        "# " + md(c.objetivo),
-        f"{len(rows)} novos validados de {total} candidatos. Meta de {c.meta}.",
-        md(c.analise),
-        "## Rendimento por consulta",
+        "# " + md(c.objective),
+        f"{len(rows)} new prospects verified out of {total} candidates. Target: {c.target}.",
+        md(c.analysis),
+        "## Results by search query",
     ]
-    for g in sorted(geo, key=lambda g: -g["Aprovados/h"]):
+    for g in sorted(geo, key=lambda g: -g["Approved per hour"]):
         lines.append(
             md(
-                f"{g['Região']} · {g['Origem']} · {g['Aprovados']}/{g['Amostra']} · {g['Aprovados/h']} por hora"
+                f"{g['Region']} · {g['Search source']} · {g['Approved']}/{g['Sample']} · {g['Approved per hour']} per hour"
             )
         )
     lines += [
-        "## Prioridades",
-        "Os índices são rubricas de triagem. Consulte a aba Evidências pelo ID para conferir os fatos.",
+        "## Priorities",
+        "Scores help prioritize prospects. Look up each ID on the Evidence tab to verify the facts.",
     ]
     for r in rows:
         lines += [
-            "### " + md(f"{r['Classe']} · {r['Nome']} ({r['ID']})"),
-            md(r["Motivo"]),
-            md(r["Experiência"]),
-            "Hipótese comercial — " + md(r["Hipótese"]),
-            "Gancho — " + md(r["Gancho"]),
+            "### " + md(f"{r['Tier']} · {r['Name']} ({r['ID']})"),
+            md(r["Reason"]),
+            md(r["Experience"]),
+            "Business hypothesis — " + md(r["Hypothesis"]),
+            "Hook — " + md(r["Hook"]),
         ]
-    (folder / "decisao.md").write_text("\n\n".join(lines), encoding="utf8")
+    (folder / "decision.md").write_text("\n\n".join(lines), encoding="utf8")
     return geo

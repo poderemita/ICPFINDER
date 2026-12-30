@@ -9,7 +9,7 @@ output/
 technical/database/
 technical/*.json
 technical/*.md
-!technical/exportacao.md
+!technical/export.md
 *.zip
 .DS_Store
 Thumbs.db

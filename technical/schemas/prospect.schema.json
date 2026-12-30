@@ -17,21 +17,21 @@
           "title": "Editor",
           "type": "string"
         },
-        "tipo": {
+        "type": {
           "enum": [
-            "primária",
-            "independente",
-            "apoio"
+            "primary",
+            "independent",
+            "supporting"
           ],
-          "title": "Tipo",
+          "title": "Type",
           "type": "string"
         },
-        "data": {
+        "checked_on": {
           "format": "date",
-          "title": "Data",
+          "title": "Checked On",
           "type": "string"
         },
-        "fatos": {
+        "facts": {
           "minProperties": 1,
           "patternProperties": {
             "^[^\\x00-\\x1f\\x7f]+$": {
@@ -45,16 +45,16 @@
             "maxLength": 2000,
             "minLength": 1
           },
-          "title": "Fatos",
+          "title": "Facts",
           "type": "object"
         }
       },
       "required": [
         "url",
         "editor",
-        "tipo",
-        "data",
-        "fatos"
+        "type",
+        "checked_on",
+        "facts"
       ],
       "title": "Evidence",
       "type": "object"
@@ -67,14 +67,14 @@
       "title": "Id",
       "type": "string"
     },
-    "consulta": {
+    "query": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Consulta",
+      "title": "Query",
       "type": "string"
     },
-    "dados": {
+    "details": {
       "patternProperties": {
         "^[^\\x00-\\x1f\\x7f]+$": {
           "maxLength": 2000,
@@ -87,30 +87,30 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "title": "Dados",
+      "title": "Details",
       "type": "object"
     },
-    "fontes": {
+    "sources": {
       "items": {
         "$ref": "#/$defs/Evidence"
       },
       "minItems": 2,
-      "title": "Fontes",
+      "title": "Sources",
       "type": "array"
     },
-    "NaoContatar": {
-      "title": "Naocontatar",
+    "do_not_contact": {
+      "title": "Do Not Contact",
       "type": "boolean"
     },
-    "Validado": {
-      "title": "Validado",
+    "verified": {
+      "title": "Verified",
       "type": "boolean"
     },
-    "conflito": {
-      "title": "Conflito",
+    "conflict": {
+      "title": "Conflict",
       "type": "boolean"
     },
-    "criterios": {
+    "criteria": {
       "patternProperties": {
         "^[^\\x00-\\x1f\\x7f]+$": {
           "type": "boolean"
@@ -120,10 +120,10 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "title": "Criterios",
+      "title": "Criteria",
       "type": "object"
     },
-    "notas": {
+    "scores": {
       "patternProperties": {
         "^[^\\x00-\\x1f\\x7f]+$": {
           "maximum": 100,
@@ -135,38 +135,38 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "title": "Notas",
+      "title": "Scores",
       "type": "object"
     },
-    "motivo": {
+    "reason": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Motivo",
+      "title": "Reason",
       "type": "string"
     },
-    "hipotese": {
+    "hypothesis": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Hipotese",
+      "title": "Hypothesis",
       "type": "string"
     },
-    "gancho": {
+    "hook": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Gancho",
+      "title": "Hook",
       "type": "string"
     },
-    "base_gancho": {
+    "hook_field": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Base Gancho",
+      "title": "Hook Field",
       "type": "string"
     },
-    "qualidade": {
+    "quality": {
       "items": {
         "maximum": 2,
         "minimum": 0,
@@ -174,10 +174,10 @@
       },
       "maxItems": 5,
       "minItems": 5,
-      "title": "Qualidade",
+      "title": "Quality",
       "type": "array"
     },
-    "filial_distinta": {
+    "branch_evidence": {
       "anyOf": [
         {
           "maxLength": 2000,
@@ -190,24 +190,24 @@
         }
       ],
       "default": null,
-      "title": "Filial Distinta"
+      "title": "Branch Evidence"
     }
   },
   "required": [
     "ID",
-    "consulta",
-    "dados",
-    "fontes",
-    "NaoContatar",
-    "Validado",
-    "conflito",
-    "criterios",
-    "notas",
-    "motivo",
-    "hipotese",
-    "gancho",
-    "base_gancho",
-    "qualidade"
+    "query",
+    "details",
+    "sources",
+    "do_not_contact",
+    "verified",
+    "conflict",
+    "criteria",
+    "scores",
+    "reason",
+    "hypothesis",
+    "hook",
+    "hook_field",
+    "quality"
   ],
   "title": "Prospect",
   "type": "object"

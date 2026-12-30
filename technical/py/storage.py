@@ -3,7 +3,7 @@ import json
 import sqlite3
 from datetime import date
 
-from modelos import Prospect, channels, clean_url, networks, norm, qualify
+from models import Prospect, channels, clean_url, networks, norm, qualify
 from openpyxl import load_workbook
 from pydantic import ValidationError
 
@@ -53,8 +53,8 @@ def identities(r):
                 keys.add(key(r[f]))
             except (ValueError, UnicodeError):
                 pass
-    if r.get("Nome") and r.get("Região"):
-        keys.add("name:" + norm(str(r["Nome"])) + "|" + norm(str(r["Região"])))
+    if r.get("Name") and r.get("Region"):
+        keys.add("name:" + norm(str(r["Name"])) + "|" + norm(str(r["Region"])))
     return keys
 
 
@@ -75,30 +75,44 @@ def history(db, root):
         wb = load_workbook(f, read_only=True)
         try:
             rows = wb["Prospects"].values
-            header = next(rows)
+            # Preserve identity and opt-out matches from pre-English workbooks.
+            aliases = {
+                "Nome": "Name",
+                "Região": "Region",
+                "Formulário": "Contact Form",
+                "NaoContatar": "do_not_contact",
+            }
+            header = [aliases.get(k, k) for k in next(rows)]
+            if header.count("do_not_contact") > 1:
+                raise ValueError("Conflicting opt-out columns in historical workbook")
             if "ID" not in header:
-                raise ValueError("Histórico sem ID")
+                raise ValueError("Missing ID column in historical data")
             for row in rows:
                 r = dict(zip(header, row))
                 if r.get("ID"):
                     index(db, "legacy:" + name, r)
-                    if str(r.get("NaoContatar")).casefold() in ("true", "sim", "1"):
+                    if str(r.get("do_not_contact")).strip().casefold() in (
+                        "true",
+                        "yes",
+                        "sim",
+                        "1",
+                    ):
                         db.executemany(
                             "INSERT OR IGNORE INTO exclusions VALUES(?)",
                             [(k,) for k in identities(r)],
                         )
                 elif any(row):
-                    raise ValueError("Registro histórico sem ID")
+                    raise ValueError("Historical record is missing an ID")
             db.execute("INSERT OR REPLACE INTO imports VALUES(?,?)", (name, digest))
         finally:
             wb.close()
 
 
 def suppress(db, c, rows):
-    denied = {key(v) for v in c.exclusoes}
+    denied = {key(v) for v in c.exclusions}
     for raw in rows:
-        if isinstance(raw, dict) and raw.get("NaoContatar") is True:
-            d = raw.get("dados")
+        if isinstance(raw, dict) and raw.get("do_not_contact") is True:
+            d = raw.get("details")
             denied.update(
                 identities({**(d if isinstance(d, dict) else {}), "ID": raw.get("ID")})
             )
@@ -108,15 +122,15 @@ def suppress(db, c, rows):
 def evaluate(db, lot, c, raw):
     try:
         p = Prospect.model_validate(raw)
-        keys = identities({**p.dados, "ID": p.ID})
-        if p.NaoContatar or any(
+        keys = identities({**p.details, "ID": p.ID})
+        if p.do_not_contact or any(
             db.execute("SELECT 1 FROM exclusions WHERE k=?", (k,)).fetchone()
             for k in keys
         ):
-            return "SUPPRESSED", "Restrição de contato", {}
+            return "SUPPRESSED", "Do not contact", {}
         r = qualify(p, c)
         if r is None:
-            return "REJECTED", "Critério eliminatório", {}
+            return "REJECTED", "Disqualifying criterion", {}
         hits = {
             k
             for k in keys
@@ -124,26 +138,26 @@ def evaluate(db, lot, c, raw):
         }
         if hits:
             if key(p.ID) in hits:
-                return "DUPLICATE", "ID existente", {}
-            shared = {key(r[k]) for k in ("Website", "Formulário", "Email") if k in r}
+                return "DUPLICATE", "Existing ID", {}
+            shared = {key(r[k]) for k in ("Website", "Contact Form", "Email") if k in r}
             if not (
-                c.unidade.lower() == "filial"
-                and p.filial_distinta
-                and "Endereço" in r
+                c.unit.lower() == "branch"
+                and p.branch_evidence
+                and "Address" in r
                 and hits <= shared
             ):
-                return "REVIEW", "Possível duplicata ou contato compartilhado", {}
+                return "REVIEW", "Possible duplicate or shared contact", {}
         index(db, lot, r)
         return (
             "QUALIFIED",
             "",
             {
                 "row": r,
-                "sources": [e.model_dump(mode="json") for e in p.fontes],
-                "scores": p.notas,
-                "checks": p.criterios,
-                "hook": p.base_gancho,
-                "branch": p.filial_distinta,
+                "sources": [e.model_dump(mode="json") for e in p.sources],
+                "scores": p.scores,
+                "checks": p.criteria,
+                "hook": p.hook_field,
+                "branch": p.branch_evidence,
             },
         )
     except ValidationError as exc:
@@ -162,7 +176,7 @@ def checkpoint(db, lot, digest, c, rows):
         "SELECT digest,day,stage FROM batches WHERE lot=?", (lot,)
     ).fetchone()
     if old and old[2] == "EXPORTED":
-        raise ValueError("Lote já exportado")
+        raise ValueError("Batch already exported")
     if not old or old[:2] != (digest, today):
         db.execute("DELETE FROM events WHERE lot=?", (lot,))
         db.execute("DELETE FROM queries WHERE lot=?", (lot,))

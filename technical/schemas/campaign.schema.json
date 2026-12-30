@@ -3,38 +3,38 @@
     "Query": {
       "additionalProperties": false,
       "properties": {
-        "consulta": {
+        "query": {
           "maxLength": 2000,
           "minLength": 1,
           "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "title": "Consulta",
+          "title": "Query",
           "type": "string"
         },
-        "regiao": {
+        "region": {
           "maxLength": 2000,
           "minLength": 1,
           "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "title": "Regiao",
+          "title": "Region",
           "type": "string"
         },
-        "fonte": {
+        "source": {
           "maxLength": 2000,
           "minLength": 1,
           "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "title": "Fonte",
+          "title": "Source",
           "type": "string"
         },
-        "minutos": {
+        "minutes": {
           "exclusiveMinimum": 0,
-          "title": "Minutos",
+          "title": "Minutes",
           "type": "number"
         },
-        "candidatos": {
+        "candidates": {
           "minimum": 0,
-          "title": "Candidatos",
+          "title": "Candidates",
           "type": "integer"
         },
-        "rejeicoes": {
+        "rejections": {
           "default": {},
           "patternProperties": {
             "^[^\\x00-\\x1f\\x7f]+$": {
@@ -46,22 +46,22 @@
             "maxLength": 2000,
             "minLength": 1
           },
-          "title": "Rejeicoes",
+          "title": "Rejections",
           "type": "object"
         },
-        "data": {
+        "checked_on": {
           "format": "date",
-          "title": "Data",
+          "title": "Checked On",
           "type": "string"
         }
       },
       "required": [
-        "consulta",
-        "regiao",
-        "fonte",
-        "minutos",
-        "candidatos",
-        "data"
+        "query",
+        "region",
+        "source",
+        "minutes",
+        "candidates",
+        "checked_on"
       ],
       "title": "Query",
       "type": "object"
@@ -69,54 +69,54 @@
   },
   "additionalProperties": false,
   "properties": {
-    "versao": {
+    "version": {
       "const": "2.0",
-      "title": "Versao",
+      "title": "Version",
       "type": "string"
     },
-    "pais": {
+    "country": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Pais",
+      "title": "Country",
       "type": "string"
     },
-    "regiao": {
+    "region": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Regiao",
+      "title": "Region",
       "type": "string"
     },
-    "unidade": {
+    "unit": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Unidade",
+      "title": "Unit",
       "type": "string"
     },
-    "objetivo": {
+    "objective": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Objetivo",
+      "title": "Objective",
       "type": "string"
     },
-    "nicho": {
+    "niche": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Nicho",
+      "title": "Niche",
       "type": "string"
     },
-    "analise": {
+    "analysis": {
       "maxLength": 2000,
       "minLength": 1,
       "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-      "title": "Analise",
+      "title": "Analysis",
       "type": "string"
     },
-    "requisitos": {
+    "requirements": {
       "items": {
         "maxLength": 2000,
         "minLength": 1,
@@ -124,29 +124,20 @@
         "type": "string"
       },
       "minItems": 1,
-      "title": "Requisitos",
+      "title": "Requirements",
       "type": "array"
     },
-    "vetos": {
+    "disqualifiers": {
       "items": {
         "maxLength": 2000,
         "minLength": 1,
         "pattern": "^[^\\x00-\\x1f\\x7f]+$",
         "type": "string"
       },
-      "title": "Vetos",
+      "title": "Disqualifiers",
       "type": "array"
     },
-    "pesos": {
-      "default": {
-        "segmento": 20,
-        "oferta": 20,
-        "necessidade": 20,
-        "momento": 10,
-        "atividade": 10,
-        "geografia": 10,
-        "acesso": 10
-      },
+    "weights": {
       "patternProperties": {
         "^[^\\x00-\\x1f\\x7f]+$": {
           "maximum": 100,
@@ -158,17 +149,17 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "title": "Pesos",
+      "title": "Weights",
       "type": "object"
     },
-    "validade": {
+    "max_age_days": {
       "default": 90,
       "maximum": 365,
       "minimum": 1,
-      "title": "Validade",
+      "title": "Max Age Days",
       "type": "integer"
     },
-    "consultas": {
+    "queries": {
       "minProperties": 1,
       "patternProperties": {
         "^[^\\x00-\\x1f\\x7f]+$": {
@@ -179,10 +170,10 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "title": "Consultas",
+      "title": "Queries",
       "type": "object"
     },
-    "exclusoes": {
+    "exclusions": {
       "default": [],
       "items": {
         "maxLength": 2000,
@@ -190,10 +181,10 @@
         "pattern": "^[^\\x00-\\x1f\\x7f]+$",
         "type": "string"
       },
-      "title": "Exclusoes",
+      "title": "Exclusions",
       "type": "array"
     },
-    "correcoes": {
+    "corrections": {
       "default": [],
       "items": {
         "maxLength": 2000,
@@ -201,27 +192,27 @@
         "pattern": "^[^\\x00-\\x1f\\x7f]+$",
         "type": "string"
       },
-      "title": "Correcoes",
+      "title": "Corrections",
       "type": "array"
     },
-    "meta": {
+    "target": {
       "exclusiveMinimum": 0,
-      "title": "Meta",
+      "title": "Target",
       "type": "integer"
     }
   },
   "required": [
-    "versao",
-    "pais",
-    "regiao",
-    "unidade",
-    "objetivo",
-    "nicho",
-    "analise",
-    "requisitos",
-    "vetos",
-    "consultas",
-    "meta"
+    "version",
+    "country",
+    "region",
+    "unit",
+    "objective",
+    "niche",
+    "analysis",
+    "requirements",
+    "disqualifiers",
+    "queries",
+    "target"
   ],
   "title": "Campaign",
   "type": "object"

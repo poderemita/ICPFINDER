@@ -15,21 +15,21 @@
       "title": "Editor",
       "type": "string"
     },
-    "tipo": {
+    "type": {
       "enum": [
-        "primária",
-        "independente",
-        "apoio"
+        "primary",
+        "independent",
+        "supporting"
       ],
-      "title": "Tipo",
+      "title": "Type",
       "type": "string"
     },
-    "data": {
+    "checked_on": {
       "format": "date",
-      "title": "Data",
+      "title": "Checked On",
       "type": "string"
     },
-    "fatos": {
+    "facts": {
       "minProperties": 1,
       "patternProperties": {
         "^[^\\x00-\\x1f\\x7f]+$": {
@@ -43,16 +43,16 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "title": "Fatos",
+      "title": "Facts",
       "type": "object"
     }
   },
   "required": [
     "url",
     "editor",
-    "tipo",
-    "data",
-    "fatos"
+    "type",
+    "checked_on",
+    "facts"
   ],
   "title": "Evidence",
   "type": "object"

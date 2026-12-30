@@ -4,43 +4,43 @@
 
 # ICPFINDER
 
-**Skill para o OpenAI Codex que ajuda a encontrar, verificar e priorizar potenciais clientes.** A partir do perfil de cliente ideal (ICP), da região e do objetivo comercial, a ICPFINDER pesquisa fontes públicas e organiza os resultados em uma planilha Excel e um relatório em Markdown.
+**An OpenAI Codex skill for finding, verifying, and prioritizing prospects.** Describe your ideal customer profile (ICP), target market, and offer. ICPFINDER searches public sources and delivers an Excel workbook and a decision brief in US English.
 
-## Por que usar?
+## Why use it?
 
-Uma lista de nomes ainda deixa três perguntas em aberto. Quem tem o perfil certo? Que evidências sustentam essa escolha? Como iniciar uma conversa relevante?
+A list of names leaves three questions open. Who fits your offer? What evidence supports that choice? What could you mention in a first conversation?
 
-A ICPFINDER reúne as fontes de cada informação, separa fatos de hipóteses comerciais e sugere um ponto de partida para a abordagem. O histórico local ajuda a identificar duplicatas e respeitar pedidos de não contato.
+ICPFINDER links each fact to its source, separates observations from sales hypotheses, and suggests a conversation starter. Local campaign history helps flag duplicates and honor do-not-contact requests.
 
-## Para quem é útil?
+## Who it's for
 
-| Público | Aplicação |
+| Team | How to use ICPFINDER |
 | --- | --- |
-| Marketing e growth | Comparar regiões e identificar segmentos promissores para campanhas. |
-| Vendas e pré-vendas (SDR/BDR) | Priorizar contas, conferir canais profissionais e personalizar a prospecção. |
-| Agências e consultorias | Preparar pesquisas por cliente, nicho e oferta. |
-| Parcerias e marketing de influência | Encontrar criadores, especialistas e organizações com afinidade com a marca. |
-| Fundadores e equipes de expansão | Explorar novos mercados e testar hipóteses de público. |
+| Marketing and growth | Compare regions and identify promising audience segments. |
+| Sales, SDRs, and BDRs | Prioritize accounts, verify business contact channels, and personalize outreach. |
+| Agencies and consultants | Research prospects for each client's niche and offer. |
+| Partnerships and influencer marketing | Find creators, experts, and organizations aligned with your brand. |
+| Founders and expansion teams | Explore new markets and test assumptions about potential customers. |
 
-## Como começar
+## Get started
 
-Clone o repositório na pasta de skills do Codex. O processamento local usa Python 3.10 ou superior, Pydantic 2 e openpyxl 3.1.
+Clone the repository into your Codex skills directory. Install the dependencies in the Python 3.10+ environment that Codex will use.
 
 ```sh
 git clone https://github.com/poderemita/ICPFINDER.git "$HOME/.codex/skills/icpfinder"
 python -m pip install "pydantic>=2.10,<3" "openpyxl>=3.1,<4"
 ```
 
-Em uma nova conversa no Codex, abra o projeto da campanha e experimente este pedido.
+Open your campaign project in a new Codex conversation and try this prompt.
 
-> Use $icpfinder para encontrar 10 estúdios de yoga no Brasil interessados em parcerias. Compare regiões, priorize estúdios com retiros recentes e indique uma evidência pública para cada recomendação.
+> Use $icpfinder to find 10 yoga studios in Brazil that might be a good fit for a partnership. Compare regions, prioritize studios that recently hosted retreats, and cite public evidence for each recommendation.
 
-## O que você recebe
+## What you get
 
-- **Excel com oito abas** para consultar prioridades, canais, personalização, evidências e desempenho por região.
-- **Relatório de decisão** com os principais achados, limitações e oportunidades.
-- **Google Sheets**, quando solicitado e com acesso ao conector.
+- **Excel workbook** with eight worksheets covering priorities, contact channels, personalization, evidence, and regional performance.
+- **Decision brief** with key findings, limitations, and recommended prospects.
+- **Google Sheets** when requested and connected.
 
-As pontuações orientam a triagem. Elas não garantem intenção de compra ou entrega de e-mails. A pesquisa depende das fontes e ferramentas disponíveis. A skill não envia mensagens sem autorização.
+Research can use local languages. Reports use US English and preserve original names, handles, addresses, and links. Scores help prioritize research and cannot establish purchase intent or guarantee email delivery. Results depend on source and tool availability. The skill requires explicit permission before sending messages.
 
-[Fluxo da skill](SKILL.md) · [Critérios de qualificação](references/qualificacao.md) · [Operação local](technical/exportacao.md) · [Auditoria](references/auditoria.md)
+[Workflow](SKILL.md) · [Qualification criteria](references/qualification.md) · [Local setup and export](technical/export.md) · [Quality checks](references/audit.md)
