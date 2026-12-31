@@ -27,7 +27,7 @@ ICPFINDER links each fact to its source, separates observations from sales hypot
 Clone the repository into your Codex skills directory. Install the dependencies in the Python 3.10+ environment that Codex will use.
 
 ```sh
-git clone https://github.com/poderemita/ICPFINDER.git "$HOME/.codex/skills/icpfinder"
+git clone https://github.com/poderemita/ICPFINDER.git "$HOME/.agents/skills/icpfinder"
 python -m pip install "pydantic>=2.10,<3" "openpyxl>=3.1,<4"
 ```
 
@@ -44,3 +44,22 @@ Open your campaign project in a new Codex conversation and try this prompt.
 Research can use local languages. Reports use US English and preserve original names, handles, addresses, and links. Scores help prioritize research and cannot establish purchase intent or guarantee email delivery. Results depend on source and tool availability. The skill requires explicit permission before sending messages.
 
 [Workflow](SKILL.md) · [Qualification criteria](references/qualification.md) · [Local setup and export](technical/export.md) · [Quality checks](references/audit.md)
+
+## Technical reference
+
+| Component | Details |
+| --- | --- |
+| Skill version | 2.0 |
+| Codex entry point | [Instructions](SKILL.md) |
+| Supporting material | [Task guides](references/) |
+| Runtime and integrations | Python 3.10+, Pydantic, and openpyxl support structured records and Excel output. Web research needs source access. Google Sheets requires a connected account. |
+
+**Installation check.** Open a new Codex session and invoke `$icpfinder`. The installed folder should contain `SKILL.md` directly. Keep its supporting directories together and store project files separately.
+
+**Verification.** Start with a small region. Trace each accepted prospect to its source and check duplicates before export.
+
+## Updates and support
+
+Review the [change history](https://github.com/poderemita/ICPFINDER/commits/main/) for fixes and enhancements. Record the commit ID when reproducing a result. To update, replace the complete skill folder from a single revision and repeat the verification step.
+
+For help, [open an issue](https://github.com/poderemita/ICPFINDER/issues) with the version, operating system, steps to reproduce, and expected and actual results. Remove credentials and private project data.
