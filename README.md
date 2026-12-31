@@ -45,6 +45,10 @@ Research can use local languages. Reports use US English and preserve original n
 
 [Workflow](SKILL.md) · [Qualification criteria](references/qualification.md) · [Local setup and export](technical/export.md) · [Quality checks](references/audit.md)
 
+## Optional prospect lookup
+
+The TEMPLATEMAILS lookup script reads ICPFINDER from `~/.codex/skills/icpfinder/`. If you use that integration, choose this location for ICPFINDER instead of the standalone ICPFINDER path. Keep only one installation of each skill. For any other location, pass the verified prospect details manually.
+
 ## Technical reference
 
 | Component | Details |
